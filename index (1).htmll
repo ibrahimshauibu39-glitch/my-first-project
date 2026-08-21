@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flowday — plan, do, repeat</title>
+<meta name="description" content="Flowday is your daily planner, to-do list, and habit tracker in one continuous rhythm. Plan your morning, work your day, and watch repeats turn into habits.">
+
+<!-- Favicon (inline SVG — the flow dot) -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F1219'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%236FE7DD'/%3E%3C/svg%3E">
+
+<!-- Open Graph / social sharing -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Flowday — your day, threaded together">
+<meta property="og:description" content="A daily planner, to-do list, and habit tracker in one continuous rhythm. Plan it, do it, repeat it.">
+<meta property="og:site_name" content="Flowday">
+<!-- Once deployed, replace this relative path with the full hosted URL, e.g. https://flowday.app/flowday-og.png -->
+<meta property="og:image" content="flowday-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+
+<!-- Twitter card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Flowday — your day, threaded together">
+<meta name="twitter:description" content="A daily planner, to-do list, and habit tracker in one continuous rhythm.">
+<meta name="twitter:image" content="flowday-og.png">
+
+<meta name="theme-color" content="#0F1219">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0F1219;
+    --surface: #171B26;
+    --surface-2: #1E2330;
+    --line: #2A2F3D;
+    --text: #E8ECF2;
+    --muted: #8891A6;
+    --teal: #6FE7DD;
+    --amber: #FFB37B;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+  h1,h2,h3{font-family:'Space Grotesk', sans-serif; font-weight:600; letter-spacing:-0.02em;}
+  .mono{font-family:'JetBrains Mono', monospace;}
+  a{color:inherit; text-decoration:none;}
+
+  /* NAV */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:20px 6%;
+    background:rgba(15,18,25,0.75);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .logo{font-family:'Space Grotesk'; font-weight:700; font-size:1.15rem; display:flex; align-items:center; gap:8px;}
+  .logo-dot{width:8px; height:8px; border-radius:50%; background:var(--teal); box-shadow:0 0 12px var(--teal);}
+  .nav-links{display:flex; gap:36px; font-size:0.9rem; color:var(--muted);}
+  .nav-links a:hover{color:var(--text);}
+  .nav-cta{
+    font-size:0.85rem; padding:9px 18px; border-radius:100px;
+    border:1px solid var(--line); background:var(--surface);
+  }
+  .nav-cta:hover{border-color:var(--teal); color:var(--teal);}
+
+  /* HERO */
+  .hero{
+    min-height:100vh; display:flex; flex-direction:column; justify-content:center;
+    padding:140px 6% 80px;
+    position:relative;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono'; font-size:0.78rem; color:var(--amber);
+    letter-spacing:0.08em; text-transform:uppercase; margin-bottom:22px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:''; width:20px; height:1px; background:var(--amber);}
+  .hero h1{
+    font-size:clamp(2.6rem, 6vw, 5rem);
+    max-width:900px;
+    margin-bottom:24px;
+  }
+  .hero h1 em{font-style:normal; color:var(--teal);}
+  .hero p{
+    font-size:1.15rem; color:var(--muted); max-width:520px; margin-bottom:40px;
+  }
+  .hero-ctas{display:flex; gap:16px; margin-bottom:90px; flex-wrap:wrap;}
+  .btn-primary{
+    background:var(--teal); color:#0F1219; font-weight:600; padding:14px 28px;
+    border-radius:100px; font-size:0.95rem;
+  }
+  .btn-primary:hover{background:#8CF0E7;}
+  .btn-secondary{
+    padding:14px 28px; border-radius:100px; font-size:0.95rem;
+    border:1px solid var(--line); color:var(--text);
+  }
+  .btn-secondary:hover{border-color:var(--text);}
+
+  /* FLOW RIBBON — signature element */
+  .flow-wrap{width:100%; max-width:1000px;}
+  .flow-svg{width:100%; height:auto; display:block;}
+  .flow-path{
+    fill:none; stroke:url(#flowGradient); stroke-width:2;
+    stroke-dasharray:6 6;
+    animation:dashmove 3s linear infinite;
+  }
+  @keyframes dashmove{ to{ stroke-dashoffset:-120; } }
+  .flow-node circle{ fill:var(--surface-2); stroke:var(--line); stroke-width:1.5; }
+  .flow-node .dot{ fill:var(--teal); }
+  .flow-node text{
+    font-family:'JetBrains Mono'; font-size:12px; fill:var(--muted);
+  }
+  .flow-node .label-main{ fill:var(--text); font-family:'Space Grotesk'; font-size:14px; font-weight:600; }
+
+  @media (prefers-reduced-motion: reduce){
+    .flow-path{ animation:none; }
+  }
+  @media (max-width:640px){
+    .nav-links{display:none;}
+  }
+
+  /* ABOUT */
+  .about{
+    padding:120px 6%;
+    border-top:1px solid var(--line);
+  }
+  .section-head{max-width:600px; margin-bottom:64px;}
+  .section-head .eyebrow{margin-bottom:18px;}
+  .section-head h2{font-size:clamp(2rem, 4vw, 2.8rem); margin-bottom:16px;}
+  .section-head p{color:var(--muted); font-size:1.05rem;}
+
+  .card-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:1px;
+    background:var(--line); border:1px solid var(--line); border-radius:16px;
+    overflow:hidden;
+  }
+  .card{
+    background:var(--surface); padding:36px 30px;
+    display:flex; flex-direction:column; gap:16px;
+  }
+  .card .tag{
+    font-family:'JetBrains Mono'; font-size:0.75rem; color:var(--amber);
+  }
+  .card:nth-child(2) .tag{color:var(--teal);}
+  .card:nth-child(3) .tag{color:var(--teal);}
+  .card h3{font-size:1.3rem;}
+  .card p{color:var(--muted); font-size:0.95rem;}
+  .card .time{
+    margin-top:auto; font-family:'JetBrains Mono'; font-size:0.8rem; color:var(--muted);
+    padding-top:16px; border-top:1px solid var(--line);
+  }
+
+  @media (max-width:800px){
+    .card-grid{grid-template-columns:1fr;}
+  }
+
+  /* PRICING */
+  .pricing{
+    padding:120px 6%;
+    border-top:1px solid var(--line);
+  }
+  .price-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:20px;
+  }
+  .price-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:16px;
+    padding:36px 30px; display:flex; flex-direction:column; gap:18px; position:relative;
+  }
+  .price-card.featured{
+    border-color:var(--teal);
+    background:linear-gradient(180deg, rgba(111,231,221,0.06), var(--surface) 40%);
+  }
+  .price-card .badge{
+    position:absolute; top:-13px; right:28px;
+    background:var(--teal); color:#0F1219; font-family:'JetBrains Mono';
+    font-size:0.72rem; padding:4px 12px; border-radius:100px; font-weight:600;
+  }
+  .price-card .tier{ font-family:'JetBrains Mono'; font-size:0.8rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; }
+  .price-card h3{ font-size:1.5rem; }
+  .price-amount{ display:flex; align-items:baseline; gap:6px; }
+  .price-amount .num{ font-family:'Space Grotesk'; font-size:2.6rem; font-weight:700; }
+  .price-amount .period{ color:var(--muted); font-size:0.9rem; }
+  .price-features{ list-style:none; display:flex; flex-direction:column; gap:12px; margin-top:6px; }
+  .price-features li{ font-size:0.92rem; color:var(--muted); display:flex; gap:10px; align-items:flex-start; }
+  .price-features li::before{ content:'—'; color:var(--teal); flex-shrink:0; }
+  .price-btn{
+    margin-top:auto; text-align:center; padding:13px; border-radius:8px;
+    border:1px solid var(--line); font-size:0.9rem; font-weight:500;
+  }
+  .price-card.featured .price-btn{ background:var(--teal); color:#0F1219; border:none; font-weight:600; }
+  .price-btn:hover{ border-color:var(--text); }
+
+  @media (max-width:800px){ .price-grid{grid-template-columns:1fr;} }
+
+  /* TESTIMONIALS */
+  .testimonials{
+    padding:120px 6%; border-top:1px solid var(--line);
+  }
+  .testi-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:24px; }
+  .testi-card{
+    background:var(--surface-2); border:1px solid var(--line); border-radius:16px;
+    padding:30px; display:flex; flex-direction:column; gap:20px;
+  }
+  .testi-mark{ font-family:'Space Grotesk'; font-size:2rem; color:var(--amber); line-height:1; }
+  .testi-card p.quote{ font-size:1rem; color:var(--text); flex-grow:1; }
+  .testi-person{ display:flex; align-items:center; gap:12px; padding-top:16px; border-top:1px solid var(--line); }
+  .testi-avatar{
+    width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk'; font-weight:600; font-size:0.9rem; color:#0F1219;
+  }
+  .testi-person .who{ font-size:0.85rem; }
+  .testi-person .who .name{ color:var(--text); font-weight:500; }
+  .testi-person .who .role{ color:var(--muted); display:block; font-size:0.78rem; }
+
+  @media (max-width:800px){ .testi-grid{grid-template-columns:1fr;} }
+
+  /* FAQ */
+  .faq{ padding:120px 6%; border-top:1px solid var(--line); }
+  .faq-list{ max-width:760px; }
+  .faq-item{ border-bottom:1px solid var(--line); }
+  .faq-q{
+    width:100%; background:none; border:none; color:var(--text); text-align:left;
+    padding:22px 0; font-family:'Space Grotesk'; font-size:1.05rem; font-weight:500;
+    display:flex; justify-content:space-between; align-items:center; cursor:pointer; gap:20px;
+  }
+  .faq-q .plus{ font-family:'JetBrains Mono'; color:var(--teal); font-size:1.1rem; flex-shrink:0; transition:transform 0.3s ease; }
+  .faq-item.open .faq-q .plus{ transform:rotate(45deg); }
+  .faq-a{
+    max-height:0; overflow:hidden; transition:max-height 0.35s ease, padding 0.35s ease;
+    color:var(--muted); font-size:0.95rem;
+  }
+  .faq-item.open .faq-a{ max-height:220px; padding-bottom:22px; }
+
+  /* CONTACT */
+  .contact{
+    padding:120px 6% 100px;
+    border-top:1px solid var(--line);
+    display:flex; justify-content:space-between; gap:60px; flex-wrap:wrap;
+  }
+  .contact-left{max-width:480px;}
+  .contact-left h2{font-size:clamp(2rem, 4vw, 2.6rem); margin-bottom:16px;}
+  .contact-left p{color:var(--muted); font-size:1.05rem;}
+  .contact-form{
+    background:var(--surface); border:1px solid var(--line); border-radius:16px;
+    padding:32px; width:100%; max-width:400px;
+    display:flex; flex-direction:column; gap:14px;
+  }
+  .contact-form label{
+    font-family:'JetBrains Mono'; font-size:0.75rem; color:var(--muted);
+    text-transform:uppercase; letter-spacing:0.05em;
+  }
+  .contact-form input{
+    background:var(--bg); border:1px solid var(--line); border-radius:8px;
+    padding:12px 14px; color:var(--text); font-family:'Inter'; font-size:0.95rem;
+  }
+  .contact-form input:focus{ outline:none; border-color:var(--teal); }
+  .contact-form button{
+    margin-top:6px; background:var(--teal); color:#0F1219; font-weight:600;
+    padding:13px; border-radius:8px; font-size:0.95rem; border:none; cursor:pointer;
+    font-family:'Inter';
+  }
+  .contact-form button:hover{background:#8CF0E7;}
+  .form-note{font-size:0.8rem; color:var(--muted); text-align:center;}
+
+  footer{
+    padding:32px 6%; border-top:1px solid var(--line);
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:0.85rem; color:var(--muted);
+  }
+
+  /* MOBILE NAV */
+  .hamburger{
+    display:none; flex-direction:column; gap:5px; background:none; border:none; cursor:pointer; padding:6px;
+  }
+  .hamburger span{ width:22px; height:2px; background:var(--text); display:block; }
+  .mobile-menu{
+    display:none; position:fixed; top:64px; left:0; right:0; z-index:49;
+    background:var(--surface); border-bottom:1px solid var(--line);
+    flex-direction:column; padding:16px 6%; gap:4px;
+  }
+  .mobile-menu.open{display:flex;}
+  .mobile-menu a{ padding:14px 0; border-bottom:1px solid var(--line); color:var(--text); font-size:1rem; }
+  .mobile-menu a:last-child{border-bottom:none;}
+
+  @media (max-width:640px){
+    .nav-links{display:none;}
+    .hamburger{display:flex;}
+  }
+
+  /* SCROLL REVEAL */
+  .reveal{ opacity:0; transform:translateY(24px); transition:opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+  @media (prefers-reduced-motion: reduce){
+    .reveal{ opacity:1; transform:none; transition:none; }
+  }
+
+  /* FORM STATES */
+  .contact-form button:disabled{ opacity:0.6; cursor:default; }
+  .form-status{ font-size:0.85rem; min-height:18px; }
+  .form-status.success{ color:var(--teal); }
+  .form-status.error{ color:var(--amber); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><span class="logo-dot"></span>Flowday</div>
+  <div class="nav-links">
+    <a href="#home">Home</a>
+    <a href="#about">About</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <a href="#contact" class="nav-cta">Get early access</a>
+  <button class="hamburger" id="hamburgerBtn" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#home">Home</a>
+  <a href="#about">About</a>
+  <a href="#pricing">Pricing</a>
+  <a href="#faq">FAQ</a>
+  <a href="#contact">Contact</a>
+</div>
+
+<section class="hero" id="home">
+  <div class="eyebrow">daily planner · task list · habit tracker</div>
+  <h1>Your day, <em>threaded</em><br>together.</h1>
+  <p>Flowday plans your morning, holds your tasks, and tracks your habits — as one continuous rhythm instead of three separate apps fighting for your attention.</p>
+  <div class="hero-ctas">
+    <a href="#contact" class="btn-primary">Get early access</a>
+    <a href="#about" class="btn-secondary">See how it works</a>
+  </div>
+
+  <div class="flow-wrap">
+    <svg class="flow-svg" viewBox="0 0 1000 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="flowGradient" x1="0" y1="0" x2="1000" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#FFB37B"/>
+          <stop offset="0.5" stop-color="#6FE7DD"/>
+          <stop offset="1" stop-color="#6FE7DD"/>
+        </linearGradient>
+      </defs>
+      <path class="flow-path" d="M40,120 C 200,120 220,40 380,40 C 520,40 540,120 680,120 C 820,120 840,40 960,40"/>
+
+      <g class="flow-node">
+        <circle cx="40" cy="120" r="26"/>
+        <circle class="dot" cx="40" cy="120" r="4"/>
+        <text x="40" y="108" text-anchor="middle" class="label-main">Plan</text>
+        <text x="40" y="152" text-anchor="middle">6:30 AM</text>
+      </g>
+      <g class="flow-node">
+        <circle cx="380" cy="40" r="26"/>
+        <circle class="dot" cx="380" cy="40" r="4"/>
+        <text x="380" y="28" text-anchor="middle" class="label-main">Do</text>
+        <text x="380" y="72" text-anchor="middle">all day</text>
+      </g>
+      <g class="flow-node">
+        <circle cx="680" cy="120" r="26"/>
+        <circle class="dot" cx="680" cy="120" r="4"/>
+        <text x="680" y="108" text-anchor="middle" class="label-main">Reflect</text>
+        <text x="680" y="152" text-anchor="middle">9:00 PM</text>
+      </g>
+      <g class="flow-node">
+        <circle cx="960" cy="40" r="26"/>
+        <circle class="dot" cx="960" cy="40" r="4"/>
+        <text x="960" y="28" text-anchor="middle" class="label-main">Repeat</text>
+        <text x="960" y="72" text-anchor="middle">tomorrow</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="section-head reveal">
+    <div class="eyebrow">how it works</div>
+    <h2>Three tools, one rhythm.</h2>
+    <p>Most apps make you switch between a planner, a to-do list, and a habit tracker. Flowday treats them as one motion — what you plan in the morning shows up as tasks, and what you repeat becomes a habit.</p>
+  </div>
+
+  <div class="card-grid reveal">
+    <div class="card">
+      <div class="tag">01 · Morning</div>
+      <h3>Plan</h3>
+      <p>Lay out your day in minutes. Flowday turns your rough intentions into a realistic timeline, not just a wishlist.</p>
+      <div class="time mono">6:30 AM</div>
+    </div>
+    <div class="card">
+      <div class="tag">02 · Daytime</div>
+      <h3>Do</h3>
+      <p>Your plan becomes a live task list. Check things off as you go — nothing to re-enter, nothing to reconcile later.</p>
+      <div class="time mono">all day</div>
+    </div>
+    <div class="card">
+      <div class="tag">03 · Evening</div>
+      <h3>Reflect &amp; repeat</h3>
+      <p>At day's end, Flowday quietly notices what you keep doing — and offers to turn it into a tracked habit.</p>
+      <div class="time mono">9:00 PM</div>
+    </div>
+  </div>
+</section>
+
+<section class="pricing" id="pricing">
+  <div class="section-head reveal">
+    <div class="eyebrow">pricing</div>
+    <h2>Simple, like the app.</h2>
+    <p>Start free. Upgrade when Flowday earns it — no trials that expire mid-habit.</p>
+  </div>
+  <div class="price-grid reveal">
+    <div class="price-card">
+      <div class="tier">Free</div>
+      <h3>Starter</h3>
+      <div class="price-amount"><span class="num">$0</span><span class="period">/month</span></div>
+      <ul class="price-features">
+        <li>Daily planner</li>
+        <li>Up to 3 tracked habits</li>
+        <li>Unlimited to-dos</li>
+        <li>7-day history</li>
+      </ul>
+      <a href="#contact" class="price-btn">Start free</a>
+    </div>
+    <div class="price-card featured">
+      <div class="badge">Most popular</div>
+      <div class="tier">Plus</div>
+      <h3>Flow</h3>
+      <div class="price-amount"><span class="num">$6</span><span class="period">/month</span></div>
+      <ul class="price-features">
+        <li>Everything in Starter</li>
+        <li>Unlimited tracked habits</li>
+        <li>Full history &amp; streak insights</li>
+        <li>Smart habit suggestions</li>
+      </ul>
+      <a href="#contact" class="price-btn">Get early access</a>
+    </div>
+    <div class="price-card">
+      <div class="tier">Pro</div>
+      <h3>Studio</h3>
+      <div class="price-amount"><span class="num">$14</span><span class="period">/month</span></div>
+      <ul class="price-features">
+        <li>Everything in Flow</li>
+        <li>Shared plans for teams</li>
+        <li>Calendar &amp; app integrations</li>
+        <li>Priority support</li>
+      </ul>
+      <a href="#contact" class="price-btn">Get early access</a>
+    </div>
+  </div>
+</section>
+
+<section class="testimonials" id="testimonials">
+  <div class="section-head reveal">
+    <div class="eyebrow">what people say</div>
+    <h2>Early users, real days.</h2>
+  </div>
+  <div class="testi-grid reveal">
+    <div class="testi-card">
+      <div class="testi-mark">"</div>
+      <p class="quote">I stopped re-writing my to-do list every night. Flowday just carries it forward and quietly turns the repeats into habits.</p>
+      <div class="testi-person">
+        <div class="testi-avatar" style="background:var(--teal);">M</div>
+        <div class="who"><span class="name">Mara D.</span><span class="role">Freelance designer</span></div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-mark">"</div>
+      <p class="quote">The evening reflect step is the one thing that made a habit tracker actually stick for me, instead of feeling like homework.</p>
+      <div class="testi-person">
+        <div class="testi-avatar" style="background:var(--amber);">J</div>
+        <div class="who"><span class="name">Jonah K.</span><span class="role">Grad student</span></div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-mark">"</div>
+      <p class="quote">Three apps became one tab. My mornings are shorter and my streaks are longer — hard to argue with that.</p>
+      <div class="testi-person">
+        <div class="testi-avatar" style="background:var(--teal);">R</div>
+        <div class="who"><span class="name">Rae T.</span><span class="role">Product manager</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="section-head reveal">
+    <div class="eyebrow">faq</div>
+    <h2>Good to know.</h2>
+  </div>
+  <div class="faq-list reveal">
+    <div class="faq-item">
+      <button class="faq-q">Is Flowday free to use?<span class="plus">+</span></button>
+      <div class="faq-a">Yes — the Starter plan is free forever, with a daily planner, unlimited to-dos, and up to 3 tracked habits.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q">How does a task become a habit?<span class="plus">+</span></button>
+      <div class="faq-a">When you repeat the same task several days in a row, Flowday notices the pattern in your evening reflection and offers to turn it into a tracked habit — you decide, nothing happens automatically.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q">Is there a mobile app?<span class="plus">+</span></button>
+      <div class="faq-a">Flowday works in any mobile browser today. Native iOS and Android apps are planned after the beta.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q">Can I cancel anytime?<span class="plus">+</span></button>
+      <div class="faq-a">Yes, plans are month-to-month with no lock-in. Downgrade to Starter whenever you like and keep your history.</div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="contact-left reveal">
+    <div class="eyebrow">early access</div>
+    <h2>Be first in the flow.</h2>
+    <p>Flowday is in private beta. Leave your email and we'll send you an invite as soon as a spot opens up — no spam, just the invite.</p>
+  </div>
+  <form class="contact-form reveal" id="waitlistForm" name="waitlist" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+    <input type="hidden" name="form-name" value="waitlist">
+    <p style="position:absolute; left:-9999px;">
+      <label>Leave this field blank: <input name="bot-field" tabindex="-1" autocomplete="off"></label>
+    </p>
+    <label for="name">Name</label>
+    <input type="text" id="name" name="name" placeholder="Your name" required>
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" placeholder="you@email.com" required>
+    <button type="submit" id="submitBtn">Join the waitlist</button>
+    <div class="form-status" id="formStatus"></div>
+  </form>
+</section>
+
+<footer>
+  <div class="logo"><span class="logo-dot"></span>Flowday</div>
+  <div>&copy; 2026 Flowday. Built to keep your day moving.</div>
+</footer>
+
+<script>
+  // Mobile menu toggle
+  const hamburgerBtn = document.getElementById('hamburgerBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hamburgerBtn.addEventListener('click', () => {
+    mobileMenu.classList.toggle('open');
+  });
+  mobileMenu.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => mobileMenu.classList.remove('open'));
+  });
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => observer.observe(el));
+
+  // FAQ accordion
+  document.querySelectorAll('.faq-item').forEach(item => {
+    const btn = item.querySelector('.faq-q');
+    btn.addEventListener('click', () => {
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(el => el.classList.remove('open'));
+      if (!wasOpen) item.classList.add('open');
+    });
+  });
+
+  // Waitlist form -> persistent storage
+  const form = document.getElementById('waitlistForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const status = document.getElementById('formStatus');
+
+  function encodeForm(data) {
+    return Object.keys(data)
+      .map(key => encodeURIComponent(key) + '=' + encodeURIComponent(data[key]))
+      .join('&');
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    if (!name || !email) return;
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Joining...';
+    status.textContent = '';
+    status.className = 'form-status';
+
+    try {
+      // Netlify Forms: submitting via fetch keeps the user on the page instead of redirecting.
+      // This only works once the site is deployed on Netlify — it does nothing in local preview.
+      await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: encodeForm({ 'form-name': 'waitlist', name, email })
+      });
+
+      status.textContent = "You're on the list — we'll be in touch.";
+      status.className = 'form-status success';
+      form.reset();
+      submitBtn.textContent = 'Joined ✓';
+    } catch (err) {
+      console.error('Waitlist signup error:', err);
+      status.textContent = "Something went wrong. Please try again.";
+      status.className = 'form-status error';
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Join the waitlist';
+    }
+  });
+</script>
+
+</body>
+</html>
